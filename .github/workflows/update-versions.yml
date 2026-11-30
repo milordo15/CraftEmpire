@@ -1,0 +1,39 @@
+name: Aktualizuj listę wersji CraftEmpire
+
+on:
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-versions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Zbuduj plik versions.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --jq '.[] | select(.draft == false) | {tag_name, name, published_at, body, assets: [.assets[] | {name, browser_download_url}]}' "repos/${GITHUB_REPOSITORY}/releases" | node -e "
+          const fs = require('fs');
+          const input = fs.readFileSync(0, 'utf8').trim();
+          const releases = input ? input.split(/\\r?\\n/).map(line => JSON.parse(line)) : [];
+          fs.writeFileSync('versions.json', JSON.stringify(releases, null, 2) + '\\n');
+          "
+
+      - name: Zapisz aktualną listę wersji
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add versions.json
+          if git diff --cached --quiet; then
+            echo "Lista wersji jest aktualna."
+            exit 0
+          fi
+          git commit -m "Automatyczna aktualizacja listy wersji"
+          git push
