@@ -18,7 +18,7 @@
   <main class="wrap">
     <div class="intro"><div class="kicker">Pobieranie CraftEmpire</div><h1>Wybierz wersję</h1><p>Starsze wersje też są dostępne. Kliknij przycisk przy tej, którą chcesz pobrać.</p></div>
     <div class="list" id="releaseList" aria-live="polite"><div class="message">Ładuję dostępne wersje…</div></div>
-    <div class="help"><strong>Po pobraniu:</strong> kliknij plik ZIP prawym przyciskiem, wybierz „Wyodrębnij wszystko”, a potem otwórz <strong>CraftEmpire-Setup.exe</strong> z rozpakowanego folderu.</div>
+    <div class="help"><strong>Po pobraniu:</strong> kliknij plik ZIP/7z prawym przyciskiem, wybierz „Wyodrębnij wszystko”, a potem otwórz <strong>CraftEmpire-Setup.exe</strong> z rozpakowanego folderu.</div>
   </main>
   <footer><div class="wrap footerinner"><span><strong>CraftEmpire</strong> · Asystent Minecraft</span><span>Nieoficjalny projekt fanowski.</span></div></footer>
   <script>
@@ -29,7 +29,7 @@
       .then(releases => {
         const available = releases.map(release => ({
           release,
-          installer: (release.assets || []).find(asset => /^CraftEmpire-Setup\.(zip|exe)$/i.test(asset.name))
+          installer: (release.assets || []).find(asset => /^CraftEmpire-Setup\.(zip|exe|7z)$/i.test(asset.name))
         })).filter(item => item.installer);
         list.replaceChildren();
         if (!available.length) throw new Error('no installers');
