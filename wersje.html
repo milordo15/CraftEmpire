@@ -23,30 +23,121 @@
   <footer><div class="wrap footerinner"><span><strong>CraftEmpire</strong> · Asystent Minecraft</span><span>Nieoficjalny projekt fanowski.</span></div></footer>
   <script>
     const account = 'milordo15';
+    const repository = 'CraftEmpire';
     const list = document.getElementById('releaseList');
-    fetch(`https://api.github.com/repos/${account}/CraftEmpire/releases?per_page=30`)
-      .then(response => response.ok ? response.json() : Promise.reject())
-      .then(releases => {
-        const available = releases.map(release => ({
-          release,
-          installer: (release.assets || []).find(asset => /^CraftEmpire-Setup\.(zip|exe|7z)$/i.test(asset.name))
-        })).filter(item => item.installer);
-        list.replaceChildren();
-        if (!available.length) throw new Error('no installers');
-        available.forEach(({release, installer}, index) => {
-          const card = document.createElement('article'); card.className = 'release';
-          const details = document.createElement('div');
-          const title = document.createElement('h2'); title.textContent = release.name || release.tag_name;
-          if (index === 0) { const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = 'Najnowsza'; title.append(' ', badge); }
-          const meta = document.createElement('div'); meta.className = 'meta';
-          meta.textContent = `${release.tag_name} · ${new Date(release.published_at || release.created_at).toLocaleDateString('pl-PL')} · ${installer.name}`;
-          details.append(title, meta);
-          if (release.body) { const notes = document.createElement('p'); notes.className = 'notes'; notes.textContent = release.body; details.append(notes); }
-          const button = document.createElement('a'); button.className = 'download'; button.href = installer.browser_download_url; button.textContent = 'Pobierz tę wersję ↓';
-          card.append(details, button); list.append(card);
+    const releasesUrl = `https://api.github.com/repos/${account}/${repository}/releases?per_page=50`;
+
+    function showMessage(message, linkText, linkUrl) {
+      list.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'message';
+      box.textContent = message + ' ';
+      if (linkText && linkUrl) {
+        const link = document.createElement('a');
+        link.href = linkUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = linkText;
+        link.style.color = 'var(--red2)';
+        link.style.fontWeight = '700';
+        box.append(link);
+      }
+      list.append(box);
+    }
+
+    async function loadVersions() {
+      try {
+        const response = await fetch(releasesUrl, {
+          headers: { 'Accept': 'application/vnd.github+json' },
+          cache: 'no-store'
         });
-      })
-      .catch(() => { list.innerHTML = '<div class="message">Nie udało się załadować wersji. Spróbuj odświeżyć stronę.</div>'; });
+
+        if (!response.ok) {
+          if (response.status === 403 || response.status === 429) {
+            throw new Error('GitHub chwilowo ograniczył liczbę zapytań. Spróbuj ponownie za kilka minut.');
+          }
+          if (response.status === 404) {
+            throw new Error('Nie znaleziono repozytorium lub listy wydań.');
+          }
+          throw new Error('GitHub zwrócił błąd HTTP ' + response.status + '.');
+        }
+
+        const releases = await response.json();
+        if (!Array.isArray(releases)) {
+          throw new Error('GitHub zwrócił nieprawidłową listę wersji.');
+        }
+
+        const available = releases
+          .filter(release => !release.draft)
+          .map(release => ({
+            release,
+            installer: (release.assets || []).find(asset =>
+              /craft.?empire.*\.(zip|exe|7z)$/i.test(asset.name)
+            ) || (release.assets || []).find(asset => /\.(zip|exe|7z)$/i.test(asset.name))
+          }))
+          .filter(item => item.installer);
+
+        list.replaceChildren();
+
+        if (!available.length) {
+          showMessage(
+            releases.length
+              ? 'Wydania istnieją, ale nie mają jeszcze pliku instalacyjnego CraftEmpire (ZIP, EXE lub 7Z).'
+              : 'Nie ma jeszcze opublikowanych wersji CraftEmpire.',
+            'Otwórz wydania na GitHubie ↗',
+            `https://github.com/${account}/${repository}/releases`
+          );
+          return;
+        }
+
+        available.forEach(({ release, installer }, index) => {
+          const card = document.createElement('article');
+          card.className = 'release';
+          const details = document.createElement('div');
+          const title = document.createElement('h2');
+          title.textContent = release.name || release.tag_name || 'CraftEmpire';
+
+          if (index === 0) {
+            const badge = document.createElement('span');
+            badge.className = 'badge';
+            badge.textContent = 'Najnowsza';
+            title.append(' ', badge);
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          const date = release.published_at || release.created_at;
+          meta.textContent = [release.tag_name, date ? new Date(date).toLocaleDateString('pl-PL') : null, installer.name]
+            .filter(Boolean).join(' · ');
+          details.append(title, meta);
+
+          if (release.body) {
+            const notes = document.createElement('p');
+            notes.className = 'notes';
+            notes.textContent = release.body;
+            details.append(notes);
+          }
+
+          const button = document.createElement('a');
+          button.className = 'download';
+          button.href = installer.browser_download_url;
+          button.textContent = 'Pobierz tę wersję ↓';
+          button.setAttribute('download', '');
+          card.append(details, button);
+          list.append(card);
+        });
+      } catch (error) {
+        showMessage(
+          error && error.message
+            ? 'Nie udało się pobrać listy wersji: ' + error.message
+            : 'Nie udało się pobrać listy wersji. Sprawdź połączenie z internetem.',
+          'Zobacz wydania na GitHubie ↗',
+          `https://github.com/${account}/${repository}/releases`
+        );
+      }
+    }
+
+    loadVersions();
   </script>
 </body>
 </html>
