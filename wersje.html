@@ -22,7 +22,7 @@
   </main>
   <footer><div class="wrap footerinner"><span><strong>CraftEmpire</strong> · Asystent Minecraft</span><span>Nieoficjalny projekt fanowski.</span></div></footer>
   <script>
-    const account = location.hostname.split('.')[0];
+    const account = 'milordo15';
     const list = document.getElementById('releaseList');
     fetch(`https://api.github.com/repos/${account}/CraftEmpire/releases?per_page=30`)
       .then(response => response.ok ? response.json() : Promise.reject())
