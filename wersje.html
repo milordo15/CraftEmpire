@@ -22,10 +22,8 @@
   </main>
   <footer><div class="wrap footerinner"><span><strong>CraftEmpire</strong> · Asystent Minecraft</span><span>Nieoficjalny projekt fanowski.</span></div></footer>
   <script>
-    const account = 'milordo15';
-    const repository = 'CraftEmpire';
     const list = document.getElementById('releaseList');
-    const releasesUrl = `https://api.github.com/repos/${account}/${repository}/releases?per_page=50`;
+    const releasesPage = 'https://github.com/milordo15/CraftEmpire/releases';
 
     function showMessage(message, linkText, linkUrl) {
       list.replaceChildren();
@@ -47,45 +45,35 @@
 
     async function loadVersions() {
       try {
-        const response = await fetch(releasesUrl, {
-          headers: { 'Accept': 'application/vnd.github+json' },
-          cache: 'no-store'
-        });
-
+        // Lista jest publikowana jako zwykły plik JSON na stronie, bez odpytywania GitHub API.
+        const response = await fetch('./versions.json', { cache: 'no-store' });
         if (!response.ok) {
-          if (response.status === 403 || response.status === 429) {
-            throw new Error('GitHub chwilowo ograniczył liczbę zapytań. Spróbuj ponownie za kilka minut.');
-          }
-          if (response.status === 404) {
-            throw new Error('Nie znaleziono repozytorium lub listy wydań.');
-          }
-          throw new Error('GitHub zwrócił błąd HTTP ' + response.status + '.');
+          throw new Error('Nie można odczytać pliku z listą wersji (HTTP ' + response.status + ').');
         }
 
         const releases = await response.json();
         if (!Array.isArray(releases)) {
-          throw new Error('GitHub zwrócił nieprawidłową listę wersji.');
+          throw new Error('Plik versions.json ma nieprawidłowy format.');
         }
 
         const available = releases
-          .filter(release => !release.draft)
           .map(release => ({
             release,
             installer: (release.assets || []).find(asset =>
-              /craft.?empire.*\.(zip|exe|7z)$/i.test(asset.name)
-            ) || (release.assets || []).find(asset => /\.(zip|exe|7z)$/i.test(asset.name))
+              /craft.?empire.*\\.(zip|exe|7z)$/i.test(asset.name)
+            ) || (release.assets || []).find(asset => /\\.(zip|exe|7z)$/i.test(asset.name))
           }))
-          .filter(item => item.installer);
+          .filter(item => item.installer && item.installer.browser_download_url);
 
         list.replaceChildren();
 
         if (!available.length) {
           showMessage(
             releases.length
-              ? 'Wydania istnieją, ale nie mają jeszcze pliku instalacyjnego CraftEmpire (ZIP, EXE lub 7Z).'
+              ? 'Wydania są na liście, ale nie znaleziono pliku instalacyjnego ZIP, EXE lub 7Z.'
               : 'Nie ma jeszcze opublikowanych wersji CraftEmpire.',
             'Otwórz wydania na GitHubie ↗',
-            `https://github.com/${account}/${repository}/releases`
+            releasesPage
           );
           return;
         }
@@ -106,7 +94,7 @@
 
           const meta = document.createElement('div');
           meta.className = 'meta';
-          const date = release.published_at || release.created_at;
+          const date = release.published_at;
           meta.textContent = [release.tag_name, date ? new Date(date).toLocaleDateString('pl-PL') : null, installer.name]
             .filter(Boolean).join(' · ');
           details.append(title, meta);
@@ -129,10 +117,10 @@
       } catch (error) {
         showMessage(
           error && error.message
-            ? 'Nie udało się pobrać listy wersji: ' + error.message
-            : 'Nie udało się pobrać listy wersji. Sprawdź połączenie z internetem.',
+            ? 'Nie udało się załadować listy wersji: ' + error.message
+            : 'Nie udało się załadować listy wersji. Spróbuj ponownie.',
           'Zobacz wydania na GitHubie ↗',
-          `https://github.com/${account}/${repository}/releases`
+          releasesPage
         );
       }
     }
