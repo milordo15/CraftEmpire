@@ -60,7 +60,8 @@
           .map(release => ({
             release,
             installer: (release.assets || []).find(asset =>
-              /craft.?empire.*\.(zip|exe|7z)$/i.test(asset.name)
+              asset.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes('craftempire') &&
+              /\.(zip|exe|7z)$/i.test(asset.name)
             ) || (release.assets || []).find(asset => /\.(zip|exe|7z)$/i.test(asset.name))
           }))
           .filter(item => item.installer && item.installer.browser_download_url);
