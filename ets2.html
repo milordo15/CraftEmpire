@@ -53,7 +53,7 @@
     <div class="toolbar">
       <div class="count" id="count" aria-live="polite">Ładowanie katalogu…</div>
       <input class="search" id="search" type="search" placeholder="Szukaj moda…" aria-label="Szukaj moda">
-      <a class="add" href="https://github.com/milordo15/CraftEmpire/releases/new" target="_blank" rel="noopener noreferrer">＋ Dodaj nowego moda</a>
+      <a class="add" href="https://github.com/milordo15/CraftEmpire/releases/new" id="addMod" target="_blank" rel="noopener noreferrer">＋ Dodaj nowego moda</a>
     </div>
     <section class="list" id="mods" aria-live="polite"><div class="message">Pobieram listę modów…</div></section>
     <section class="how">
@@ -124,12 +124,33 @@
       });
     }
     search.addEventListener('input',render);
+
+    // Prosta blokada dodawania; nie jest zabezpieczeniem serwerowym.
+    const addButton = document.getElementById('addMod');
+    let passwordAttempts = 0;
+    let passwordLocked = false;
+    addButton.addEventListener('click', event => {
+      event.preventDefault();
+      if (passwordLocked) { alert('Dodawanie zostało zablokowane po 3 nieudanych próbach.'); return; }
+      const entered = prompt('Aby dodać moda, wpisz hasło:');
+      if (entered === '5045') { window.open(addButton.href, '_blank', 'noopener,noreferrer'); return; }
+      passwordAttempts++;
+      const remaining = 3 - passwordAttempts;
+      if (remaining <= 0) {
+        passwordLocked = true;
+        addButton.textContent = 'Dodawanie zablokowane';
+        addButton.style.opacity = '.55';
+        addButton.style.pointerEvents = 'none';
+        alert('Wykorzystano 3 próby. Dodawanie zostało zablokowane.');
+      } else { alert('Nieprawidłowe hasło. Pozostałe próby: ' + remaining); }
+    });
+
     async function loadMods(){
       try{
         const response=await fetch(api,{headers:{'Accept':'application/vnd.github+json'}});
         if(!response.ok) throw new Error('GitHub API: '+response.status);
         const releases=await response.json();
-        allMods=releases.filter(r=>!r.draft && !r.prerelease && /^ets2-/i.test(r.tag_name||'')).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at));
+        allMods=releases.filter(r=>!r.draft && !r.prerelease && (r.assets||[]).some(a=>/\.(scs|zip|7z)$/i.test(a.name))).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at));
         render();
       }catch(error){
         count.textContent='Nie udało się pobrać katalogu';
