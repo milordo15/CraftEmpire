@@ -34,6 +34,19 @@
     .how h2{margin:0 0 8px;font-size:21px}.how p{margin:0;color:var(--muted);font-size:14px}
     .how ol{margin:13px 0 0;padding-left:22px;color:#d4cfda;font-size:14px}.how li{padding:3px 0}
     .how code{color:#ff9bad;background:#ff315b12;border-radius:5px;padding:2px 5px}
+    .password-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:#08070dcc;backdrop-filter:blur(9px)}
+    .password-overlay.open{display:flex;animation:fadeIn .18s ease}
+    .password-box{width:min(100%,410px);padding:28px;background:linear-gradient(145deg,#261923,#191820);border:1px solid #ff607866;border-radius:20px;box-shadow:0 24px 80px #0009;animation:popIn .2s ease}
+    .password-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#ff315b20;color:#ff7189;font-size:23px;margin-bottom:16px}
+    .password-box h2{margin:0 0 7px;font-size:23px}.password-box p{margin:0 0 18px;color:var(--muted);font-size:14px}
+    .password-input{width:100%;padding:13px 14px;border:1px solid #ffffff24;border-radius:11px;background:#111016;color:var(--text);font:inherit;outline:none}
+    .password-input:focus{border-color:var(--red2);box-shadow:0 0 0 3px #ff315b20}
+    .password-error{min-height:22px;margin:9px 0 12px!important;color:#ff8195!important;font-size:12px!important}
+    .password-actions{display:flex;gap:10px}.password-actions button{flex:1;padding:12px;border:0;border-radius:10px;font:inherit;font-weight:750;cursor:pointer}
+    .password-submit{background:var(--red);color:white}.password-submit:hover{background:var(--red2)}
+    .password-cancel{background:#ffffff12;color:#ddd8e4}.password-cancel:hover{background:#ffffff20}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(prefers-reduced-motion:reduce){.password-overlay.open,.password-box{animation:none}}
     footer{border-top:1px solid #ffffff12;padding:24px 0;color:#8e899b;font-size:13px}.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.foot strong{color:#d5d1dc}
     @media(max-width:700px){main{padding:42px 0 58px}.list{grid-template-columns:1fr}.nav{height:70px}.brand{font-size:16px}.mark{width:36px;height:36px}.intro p{font-size:15px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -56,13 +69,26 @@
       <a class="add" href="https://github.com/milordo15/CraftEmpire/releases/new" id="addMod" target="_blank" rel="noopener noreferrer">＋ Dodaj nowego moda</a>
     </div>
     <section class="list" id="mods" aria-live="polite"><div class="message">Pobieram listę modów…</div></section>
+    <div class="password-overlay" id="passwordOverlay" role="dialog" aria-modal="true" aria-labelledby="passwordTitle" aria-hidden="true">
+      <form class="password-box" id="passwordForm">
+        <div class="password-icon" aria-hidden="true">⌑</div>
+        <h2 id="passwordTitle">Dostęp do dodawania</h2>
+        <p>Wpisz hasło, aby przejść do formularza dodawania nowego moda ETS2.</p>
+        <input class="password-input" id="passwordInput" type="password" placeholder="Wpisz hasło…" autocomplete="current-password" aria-label="Hasło" required>
+        <p class="password-error" id="passwordError" aria-live="polite"></p>
+        <div class="password-actions">
+          <button class="password-cancel" type="button" id="passwordCancel">Anuluj</button>
+          <button class="password-submit" type="submit">Odblokuj dostęp →</button>
+        </div>
+      </form>
+    </div>
     <section class="how">
       <h2>Jak dodać własnego moda?</h2>
       <p>Dodawanie jest darmowe. Pliki są przechowywane jako załączniki wydań GitHuba, a katalog aktualizuje się automatycznie.</p>
-      <p style="margin-top:10px;color:#ffb5c2"><strong>Ważne:</strong> katalog modów i CraftEmpire korzystają z tego samego repozytorium GitHub, więc tagi wydań muszą być unikalne w całym repozytorium — nie tylko na tej stronie. Nie używaj tagu aplikacji, np. <code>v1.0.0</code>. Dla moda wpisz osobny tag z prefiksem <code>ets2-</code>.</p>
+      <p style="margin-top:10px;color:#ffb5c2"><strong>Ważne:</strong> katalog pokazuje wydania z plikami moda <code>.scs</code>, <code>.zip</code> lub <code>.7z</code>. Tagi muszą być unikalne w całym repozytorium GitHub.</p>
       <ol>
         <li>Wybierz <strong>„Dodaj nowego moda”</strong> i zaloguj się na swoje konto GitHub.</li>
-        <li>W polu tag wpisz unikalną nazwę zaczynającą się od <code>ets2-</code>, np. <code>ets2-scania-interior-v1.0</code> (każdy mod musi mieć własny, nieużywany wcześniej tag).</li>
+        <li>W polu tag użyj jednego z dwóch formatów: <code>v.ETS2.1.0.0</code> albo <code>v.E.1.0.0</code>. Zamiast <code>1.0.0</code> wpisz numer wersji swojego moda. Każdy tag musi być unikalny.</li>
         <li>Wpisz nazwę moda, dodaj opis i załącz plik <code>.scs</code> (możesz też dodać ZIP).</li>
         <li>Opublikuj wydanie. Po chwili mod pojawi się tutaj automatycznie.</li>
       </ol>
@@ -125,24 +151,60 @@
     }
     search.addEventListener('input',render);
 
-    // Prosta blokada dodawania; nie jest zabezpieczeniem serwerowym.
+    // Okno hasła dopasowane do wyglądu CraftEmpire.
     const addButton = document.getElementById('addMod');
+    const passwordOverlay = document.getElementById('passwordOverlay');
+    const passwordForm = document.getElementById('passwordForm');
+    const passwordInput = document.getElementById('passwordInput');
+    const passwordError = document.getElementById('passwordError');
+    const passwordCancel = document.getElementById('passwordCancel');
     let passwordAttempts = 0;
     let passwordLocked = false;
+    function closePasswordModal() {
+      passwordOverlay.classList.remove('open');
+      passwordOverlay.setAttribute('aria-hidden','true');
+      passwordInput.value = '';
+      passwordError.textContent = '';
+      addButton.focus();
+    }
     addButton.addEventListener('click', event => {
       event.preventDefault();
-      if (passwordLocked) { alert('Dodawanie zostało zablokowane po 3 nieudanych próbach.'); return; }
-      const entered = prompt('Aby dodać moda, wpisz hasło:');
-      if (entered === '5045') { window.open(addButton.href, '_blank', 'noopener,noreferrer'); return; }
+      if (passwordLocked) return;
+      passwordOverlay.classList.add('open');
+      passwordOverlay.setAttribute('aria-hidden','false');
+      passwordError.textContent = '';
+      passwordInput.focus();
+    });
+    passwordCancel.addEventListener('click',closePasswordModal);
+    passwordOverlay.addEventListener('click',event => {
+      if (event.target === passwordOverlay) closePasswordModal();
+    });
+    document.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && passwordOverlay.classList.contains('open')) closePasswordModal();
+    });
+    passwordForm.addEventListener('submit',event => {
+      event.preventDefault();
+      if (passwordLocked) return;
+      if (passwordInput.value === '5045') {
+        closePasswordModal();
+        window.open(addButton.href, '_blank', 'noopener,noreferrer');
+        return;
+      }
       passwordAttempts++;
       const remaining = 3 - passwordAttempts;
+      passwordInput.value = '';
       if (remaining <= 0) {
         passwordLocked = true;
+        passwordError.textContent = 'Wykorzystano 3 próby. Dodawanie zablokowane do odświeżenia strony.';
         addButton.textContent = 'Dodawanie zablokowane';
         addButton.style.opacity = '.55';
         addButton.style.pointerEvents = 'none';
-        alert('Wykorzystano 3 próby. Dodawanie zostało zablokowane.');
-      } else { alert('Nieprawidłowe hasło. Pozostałe próby: ' + remaining); }
+        passwordInput.disabled = true;
+        passwordForm.querySelector('.password-submit').disabled = true;
+      } else {
+        passwordError.textContent = 'Nieprawidłowe hasło. Pozostałe próby: ' + remaining + '.';
+        passwordInput.focus();
+      }
     });
 
     async function loadMods(){
