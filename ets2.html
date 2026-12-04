@@ -212,7 +212,7 @@
         const response=await fetch(api,{headers:{'Accept':'application/vnd.github+json'}});
         if(!response.ok) throw new Error('GitHub API: '+response.status);
         const releases=await response.json();
-        allMods=releases.filter(r=>!r.draft && !r.prerelease && (r.assets||[]).some(a=>/\.(scs|zip|7z)$/i.test(a.name))).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at));
+        allMods=releases.filter(r=>!r.draft && !r.prerelease && /^v\.(?:ETS2|E)\.\d+\.\d+\.\d+$/i.test(r.tag_name || '') && (r.assets||[]).some(a=>/\.(scs|zip|7z)$/i.test(a.name))).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at));
         render();
       }catch(error){
         count.textContent='Nie udało się pobrać katalogu';
