@@ -209,9 +209,18 @@
 
     async function loadMods(){
       try{
-        const response=await fetch(api,{headers:{'Accept':'application/vnd.github+json'}});
-        if(!response.ok) throw new Error('GitHub API: '+response.status);
-        const releases=await response.json();
+        let releases;
+        try {
+          const response=await fetch(api,{headers:{'Accept':'application/vnd.github+json'}});
+          if(!response.ok) throw new Error('GitHub API: '+response.status);
+          releases=await response.json();
+          if(!Array.isArray(releases)) throw new Error('Nieprawidłowa lista wydań');
+        } catch(apiError) {
+          const fallback=await fetch('./versions.json',{cache:'no-store'});
+          if(!fallback.ok) throw apiError;
+          releases=await fallback.json();
+          if(!Array.isArray(releases)) throw apiError;
+        }
         allMods=releases.filter(r=>!r.draft && !r.prerelease && /^v\.(?:MIN|M)\.\d+\.\d+\.\d+$/i.test(r.tag_name || '') && (r.assets||[]).some(a=>/\.(jar|zip|7z)$/i.test(a.name))).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at));
         render();
       }catch(error){
