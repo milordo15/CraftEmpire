@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101015">
+  <meta name="description" content="Darmowy katalog modów do Minecraft. Przeglądaj i pobieraj mody Minecraft.">
+  <title>Mody Minecraft — CraftEmpire</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    :root{color-scheme:dark;--bg:#101015;--panel:#191820;--surface:#22212b;--text:#f7f5fa;--muted:#aaa6b7;--red:#ff315b;--red2:#ff6078;--mint:#4edbb0;--line:#302d39}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 4%,#341322 0,transparent 34rem),var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",Arial,sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}
+    .nav{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}.mark{width:41px;height:41px;border-radius:13px;background:linear-gradient(145deg,var(--red2),#d91043);display:grid;place-items:center;box-shadow:0 8px 28px #ff315b40;font-weight:900}
+    .back,.add,.download{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:10px;font-weight:750;transition:transform .2s ease,background .2s ease,border-color .2s ease}
+    .back{padding:10px 15px;border:1px solid #ffffff24;color:#dedbe5}.back:hover{border-color:var(--red2);transform:translateY(-2px)}
+    main{padding:58px 0 78px}.intro{text-align:center;max-width:760px;margin:0 auto 34px}
+    .kicker{color:var(--red2);font-size:12px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}
+    h1{font-size:clamp(38px,6vw,62px);letter-spacing:-2px;line-height:1.04;margin:12px 0 15px}
+    .intro p{color:var(--muted);font-size:17px;margin:0}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:28px 0 18px}
+    .count{color:var(--muted);font-size:13px}.add{padding:12px 18px;background:var(--red);color:white;box-shadow:0 8px 24px #ff315b30}.add:hover,.download:hover{background:var(--red2);transform:translateY(-2px);box-shadow:0 12px 28px #ff315b40}
+    .search{width:min(100%,330px);padding:12px 14px;border:1px solid #ffffff1b;border-radius:10px;background:#191820;color:var(--text);font:inherit;outline:none}.search:focus{border-color:var(--red2)}
+    .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .mod{background:linear-gradient(145deg,#201923,#191820);border:1px solid #ffffff12;border-radius:16px;padding:22px;display:flex;flex-direction:column;min-height:220px;transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+    .mod:hover{transform:translateY(-4px);border-color:#ff607866;box-shadow:0 16px 38px #0004}
+    .modtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.mod h2{font-size:20px;line-height:1.25;margin:0}.tag{font-size:11px;color:var(--mint);background:#4edbb014;border:1px solid #4edbb033;padding:4px 8px;border-radius:99px;white-space:nowrap}
+    .meta{font-size:12px;color:#918c9e;margin-top:8px}.desc{font-size:14px;color:#c5c1ce;white-space:pre-wrap;margin:14px 0 20px;overflow-wrap:anywhere}
+    .assets{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.download{padding:10px 13px;background:#ff315b;color:white;font-size:13px}.file{font-size:11px;color:var(--muted);align-self:center}
+    .message{grid-column:1/-1;text-align:center;padding:27px;background:var(--panel);border:1px solid #ffffff12;border-radius:14px;color:var(--muted)}
+    .message strong{color:var(--text)}.message a{color:var(--red2);font-weight:750}
+    .how{margin-top:42px;padding:24px;background:linear-gradient(120deg,#211922,#191820);border:1px solid #ff315b35;border-radius:16px}
+    .how h2{margin:0 0 8px;font-size:21px}.how p{margin:0;color:var(--muted);font-size:14px}
+    .how ol{margin:13px 0 0;padding-left:22px;color:#d4cfda;font-size:14px}.how li{padding:3px 0}
+    .how code{color:#ff9bad;background:#ff315b12;border-radius:5px;padding:2px 5px}
+    .password-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:#08070dcc;backdrop-filter:blur(9px)}
+    .password-overlay.open{display:flex;animation:fadeIn .18s ease}
+    .password-box{width:min(100%,410px);padding:28px;background:linear-gradient(145deg,#261923,#191820);border:1px solid #ff607866;border-radius:20px;box-shadow:0 24px 80px #0009;animation:popIn .2s ease}
+    .password-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#ff315b20;color:#ff7189;font-size:23px;margin-bottom:16px}
+    .password-box h2{margin:0 0 7px;font-size:23px}.password-box p{margin:0 0 18px;color:var(--muted);font-size:14px}
+    .password-input{width:100%;padding:13px 14px;border:1px solid #ffffff24;border-radius:11px;background:#111016;color:var(--text);font:inherit;outline:none}
+    .password-input:focus{border-color:var(--red2);box-shadow:0 0 0 3px #ff315b20}
+    .password-error{min-height:22px;margin:9px 0 12px!important;color:#ff8195!important;font-size:12px!important}
+    .password-actions{display:flex;gap:10px}.password-actions button{flex:1;padding:12px;border:0;border-radius:10px;font:inherit;font-weight:750;cursor:pointer}
+    .password-submit{background:var(--red);color:white}.password-submit:hover{background:var(--red2)}
+    .password-cancel{background:#ffffff12;color:#ddd8e4}.password-cancel:hover{background:#ffffff20}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(prefers-reduced-motion:reduce){.password-overlay.open,.password-box{animation:none}}
+    footer{border-top:1px solid #ffffff12;padding:24px 0;color:#8e899b;font-size:13px}.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.foot strong{color:#d5d1dc}
+    @media(max-width:700px){main{padding:42px 0 58px}.list{grid-template-columns:1fr}.nav{height:70px}.brand{font-size:16px}.mark{width:36px;height:36px}.intro p{font-size:15px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="brand" href="index.html"><span class="mark">CE</span><span>CraftEmpire <span style="color:var(--red2)">· Minecraft</span></span></a>
+    <a class="back" href="index.html">← CraftEmpire</a>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div class="kicker">Strefa Minecraft</div>
+      <h1>Mody do <span style="color:var(--red2)">Minecraft</span></h1>
+      <p>Darmowe mody, dodatki i pliki do Minecraft. Wybierz dodatek i pobierz go bezpośrednio.</p>
+    </section>
+    <div class="toolbar">
+      <div class="count" id="count" aria-live="polite">Ładowanie katalogu…</div>
+      <input class="search" id="search" type="search" placeholder="Szukaj moda…" aria-label="Szukaj moda">
+      <a class="add" href="https://github.com/milordo15/CraftEmpire/releases/new" id="addMod" target="_blank" rel="noopener noreferrer">＋ Dodaj nowego moda</a>
+    </div>
+    <section class="list" id="mods" aria-live="polite"><div class="message">Pobieram listę modów…</div></section>
+    <div class="password-overlay" id="passwordOverlay" role="dialog" aria-modal="true" aria-labelledby="passwordTitle" aria-hidden="true">
+      <form class="password-box" id="passwordForm">
+        <div class="password-icon" aria-hidden="true">⌑</div>
+        <h2 id="passwordTitle">Dostęp do dodawania</h2>
+        <p>Wpisz hasło, aby przejść do formularza dodawania nowego moda Minecraft.</p>
+        <input class="password-input" id="passwordInput" type="password" placeholder="Wpisz hasło…" autocomplete="current-password" aria-label="Hasło" required>
+        <p class="password-error" id="passwordError" aria-live="polite"></p>
+        <div class="password-actions">
+          <button class="password-cancel" type="button" id="passwordCancel">Anuluj</button>
+          <button class="password-submit" type="submit">Odblokuj dostęp →</button>
+        </div>
+      </form>
+    </div>
+    <section class="how">
+      <h2>Jak dodać własnego moda?</h2>
+      <p>Dodawanie jest darmowe. Pliki są przechowywane jako załączniki wydań GitHuba, a katalog aktualizuje się automatycznie.</p>
+      <p style="margin-top:10px;color:#ffb5c2"><strong>Ważne:</strong> katalog pokazuje wydania z tagami v.M. lub v.MIN. i plikami moda <code>.jar</code>, <code>.zip</code> lub <code>.7z</code>. Tagi muszą być unikalne w całym repozytorium GitHub.</p>
+      <ol>
+        <li>Wybierz <strong>„Dodaj nowego moda”</strong> i zaloguj się na swoje konto GitHub.</li>
+        <li>W polu tag użyj jednego z dwóch formatów: <code>v.MIN.1.0.0</code> albo <code>v.M.1.0.0</code>. Zamiast <code>1.0.0</code> wpisz numer wersji swojego moda. Każdy tag musi być unikalny.</li>
+        <li>Wpisz nazwę moda, dodaj opis i załącz plik <code>.jar</code> (możesz też dodać ZIP).</li>
+        <li>Opublikuj wydanie. Po chwili mod pojawi się tutaj automatycznie.</li>
+      </ol>
+    </section>
+  </main>
+  <footer><div class="wrap foot"><span><strong>CraftEmpire</strong> · Mody Minecraft</span><span>Strona fanowska, niezwiązana z Mojang ani Microsoft.</span></div></footer>
+  <script>
+    const list = document.getElementById('mods');
+    const count = document.getElementById('count');
+    const search = document.getElementById('search');
+    let allMods = [];
+    const api = 'https://api.github.com/repos/milordo15/CraftEmpire/releases?per_page=100';
+    const dateFormat = new Intl.DateTimeFormat('pl-PL', {year:'numeric',month:'long',day:'numeric'});
+    function message(html) {
+      list.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'message';
+      box.innerHTML = html;
+      list.append(box);
+    }
+    function fileSize(bytes) {
+      if (!bytes) return '';
+      return bytes >= 1048576 ? (bytes/1048576).toFixed(1)+' MB' : (bytes/1024).toFixed(0)+' KB';
+    }
+    function render() {
+      const term = search.value.trim().toLocaleLowerCase('pl');
+      const mods = allMods.filter(release => {
+        const assets = (release.assets || []).filter(a => /\.(jar|zip|7z)$/i.test(a.name));
+        const haystack = [release.name, release.tag_name, release.body, ...assets.map(a=>a.name)].join(' ').toLocaleLowerCase('pl');
+        return assets.length && haystack.includes(term);
+      });
+      count.textContent = mods.length + (mods.length === 1 ? ' mod w katalogu' : ' modów w katalogu');
+      list.replaceChildren();
+      if (!mods.length) {
+        const box = document.createElement('div');
+        box.className = 'message';
+        box.innerHTML = allMods.length ? 'Nie znaleziono modów pasujących do wyszukiwania.' : 'Nie ma jeszcze modów w katalogu. <a href="https://github.com/milordo15/CraftEmpire/releases/new" target="_blank" rel="noopener noreferrer">Dodaj pierwszy mod ↗</a>';
+        list.append(box);
+        return;
+      }
+      mods.forEach(release => {
+        const card = document.createElement('article');
+        card.className = 'mod';
+        const top = document.createElement('div'); top.className = 'modtop';
+        const title = document.createElement('h2'); title.textContent = release.name || release.tag_name;
+        const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Minecraft';
+        top.append(title,tag);
+        const meta = document.createElement('div'); meta.className = 'meta';
+        meta.textContent = [release.tag_name, release.published_at ? dateFormat.format(new Date(release.published_at)) : ''].filter(Boolean).join(' · ');
+        card.append(top,meta);
+        if (release.body) { const desc = document.createElement('p'); desc.className='desc'; desc.textContent=release.body; card.append(desc); }
+        const assets = document.createElement('div'); assets.className='assets';
+        (release.assets || []).filter(a=>/\.(jar|zip|7z)$/i.test(a.name)).forEach(asset=>{
+          const link=document.createElement('a'); link.className='download'; link.href=asset.browser_download_url; link.textContent='Pobierz ↓'; link.setAttribute('download',''); link.rel='noopener noreferrer';
+          const file=document.createElement('span'); file.className='file'; file.textContent=asset.name+(fileSize(asset.size)?' · '+fileSize(asset.size):'');
+          assets.append(link,file);
+        });
+        card.append(assets); list.append(card);
+      });
+    }
+    search.addEventListener('input',render);
+
+    // Okno hasła dopasowane do wyglądu CraftEmpire.
+    const addButton = document.getElementById('addMod');
+    const passwordOverlay = document.getElementById('passwordOverlay');
+    const passwordForm = document.getElementById('passwordForm');
+    const passwordInput = document.getElementById('passwordInput');
+    const passwordError = document.getElementById('passwordError');
+    const passwordCancel = document.getElementById('passwordCancel');
+    let passwordAttempts = 0;
+    let passwordLocked = false;
+    function closePasswordModal() {
+      passwordOverlay.classList.remove('open');
+      passwordOverlay.setAttribute('aria-hidden','true');
+      passwordInput.value = '';
+      passwordError.textContent = '';
+      addButton.focus();
+    }
+    addButton.addEventListener('click', event => {
+      event.preventDefault();
+      if (passwordLocked) return;
+      passwordOverlay.classList.add('open');
+      passwordOverlay.setAttribute('aria-hidden','false');
+      passwordError.textContent = '';
+      passwordInput.focus();
+    });
+    passwordCancel.addEventListener('click',closePasswordModal);
+    passwordOverlay.addEventListener('click',event => {
+      if (event.target === passwordOverlay) closePasswordModal();
+    });
+    document.addEventListener('keydown',event => {
+      if (event.key === 'Escape' && passwordOverlay.classList.contains('open')) closePasswordModal();
+    });
+    passwordForm.addEventListener('submit',event => {
+      event.preventDefault();
+      if (passwordLocked) return;
+      if (passwordInput.value === '5045') {
+        closePasswordModal();
+        window.open(addButton.href, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      passwordAttempts++;
+      const remaining = 3 - passwordAttempts;
+      passwordInput.value = '';
+      if (remaining <= 0) {
+        passwordLocked = true;
+        passwordError.textContent = 'Wykorzystano 3 próby. Dodawanie zablokowane do odświeżenia strony.';
+        addButton.textContent = 'Dodawanie zablokowane';
+        addButton.style.opacity = '.55';
+        addButton.style.pointerEvents = 'none';
+        passwordInput.disabled = true;
+        passwordForm.querySelector('.password-submit').disabled = true;
+      } else {
+        passwordError.textContent = 'Nieprawidłowe hasło. Pozostałe próby: ' + remaining + '.';
+        passwordInput.focus();
+      }
+    });
+
+    async function loadMods(){
+      try{
+        const response=await fetch(api,{headers:{'Accept':'application/vnd.github+json'}});
+        if(!response.ok) throw new Error('GitHub API: '+response.status);
+        const releases=await response.json();
+        allMods=releases.filter(r=>!r.draft && !r.prerelease && /^v\.(?:MIN|M)\.\d+\.\d+\.\d+$/i.test(r.tag_name || '') && (r.assets||[]).some(a=>/\.(jar|zip|7z)$/i.test(a.name))).sort((a,b)=>new Date(b.published_at)-new Date(a.published_at));
+        render();
+      }catch(error){
+        count.textContent='Nie udało się pobrać katalogu';
+        message('Nie udało się teraz załadować modów. Spróbuj odświeżyć stronę albo <a href="https://github.com/milordo15/CraftEmpire/releases" target="_blank" rel="noopener noreferrer">zobacz wydania na GitHubie ↗</a>.');
+      }
+    }
+    loadMods();
+  </script>
+</body>
+</html>
