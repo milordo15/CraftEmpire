@@ -63,7 +63,7 @@
         }
 
         const available = releases
-          .filter(release => /^v\d+\.\d+\.\d+$/i.test(release.tag_name || ''))
+          .filter(release => /^v\.?\d+\.\d+\.\d+$/i.test(release.tag_name || ''))
           .map(release => ({
             release,
             installer: (release.assets || []).find(asset =>
