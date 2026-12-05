@@ -14,6 +14,18 @@
   {
     "assets": [
       {
+        "browser_download_url": "https://github.com/milordo15/CraftEmpire/releases/download/v.B.1.0.0/CraftBrowser-Instalator.zip",
+        "name": "CraftBrowser-Instalator.zip"
+      }
+    ],
+    "body": "",
+    "name": "CraftBrowser 1.0.0",
+    "published_at": "2026-12-05T13:45:28Z",
+    "tag_name": "v.B.1.0.0"
+  },
+  {
+    "assets": [
+      {
         "browser_download_url": "https://github.com/milordo15/CraftEmpire/releases/download/v.E.1.0.2/promods.7.8.9.10.11.12.13.zip",
         "name": "promods.7.8.9.10.11.12.13.zip"
       }
