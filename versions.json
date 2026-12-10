@@ -2,6 +2,18 @@
   {
     "assets": [
       {
+        "browser_download_url": "https://github.com/milordo15/CraftEmpire/releases/download/v.B.1.0.2/CraftBrowser-Instalator-v22.zip",
+        "name": "CraftBrowser-Instalator-v22.zip"
+      }
+    ],
+    "body": "",
+    "name": "CraftWidgets 1.0.2",
+    "published_at": "2026-12-10T16:22:30Z",
+    "tag_name": "v.B.1.0.2"
+  },
+  {
+    "assets": [
+      {
         "browser_download_url": "https://github.com/milordo15/CraftEmpire/releases/download/v.W.1.0.0/Instalator-CraftWidgets.zip",
         "name": "Instalator-CraftWidgets.zip"
       }
